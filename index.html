@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-town home sales | Q1-Q6</title>
+  <title>College-town home sales | Q1-Q10</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -38,6 +38,10 @@
     .error { color: #a32626; }
     .legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 0; font-size: 0.9rem; color: #53616d; }
     .legend span::before { content: ""; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; border-radius: 50%; background: var(--swatch); vertical-align: -0.05rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+    .controls label { display: grid; gap: 0.35rem; min-width: 13rem; font-weight: 650; }
+    .controls input, .controls select { min-height: 2.5rem; padding: 0.45rem 0.6rem; border: 1px solid #9aa8b2; border-radius: 0.3rem; background: #fff; color: inherit; font: inherit; }
+    .controls-note { margin: 0.5rem 0; color: #53616d; font-size: 0.9rem; }
     footer { margin-top: 2rem; }
     @media (max-width: 40rem) { main { padding: 2rem 0.75rem; } .question { padding: 1rem; } }
   </style>
@@ -45,9 +49,10 @@
 <body>
   <main>
     <h1>College-town home sales</h1>
-    <p class="intro">Six comparisons of 35,442 completed sales across 18 cities and 11 campus areas. The summary is computed from every row using <code>listing_id</code> as the key; repeated street addresses are retained.</p>
+    <p class="intro">Ten comparisons of 35,442 completed sales across 18 cities and 11 campus areas. The summary is computed from every row using <code>listing_id</code> as the key; repeated street addresses are retained.</p>
     <p class="note"><strong>How to read these results:</strong> Unless a question says otherwise, a valid sale price is $10,000-$5,000,000 inclusive. Q2 deliberately uses all prices. Q1-Q6 are fixed full-dataset answers and are not affected by any site filters.</p>
-    <p id="load-status" class="status" role="status">Loading the full dataset and calculating Q1-Q6...</p>
+    <p id="load-status" class="status" role="status">Loading the Q1-Q6 analysis summary...</p>
+    <p id="interactive-status" class="status" role="status">Loading the source dataset for Q7-Q10...</p>
 
     <section class="question" id="q1" aria-labelledby="q1-title">
       <p class="kicker">Question 1</p><h2 id="q1-title">Q1. Which city has the highest median sale price?</h2>
@@ -91,10 +96,55 @@
       <div class="table-wrap"><table><caption>Tax burden by campus area</caption><thead><tr><th>Campus area</th><th class="numeric">Qualifying sales</th><th class="numeric">Tax sum</th><th class="numeric">Sale-price sum</th><th class="numeric">Tax burden</th></tr></thead><tbody id="q6-table"></tbody></table></div>
     </section>
 
+    <section class="question" id="q7" aria-labelledby="q7-title">
+      <p class="kicker">Question 7</p><h2 id="q7-title">Q7. Which city has the lowest median sale price for an exact bedroom count?</h2>
+      <div class="controls"><label for="q7-beds">Exact number of bedrooms<input id="q7-beds" type="number" min="0" step="1" value="3"></label></div>
+      <p class="controls-note">Uses sales priced from $10,000 to $5,000,000 inclusive.</p>
+      <p class="answer" id="q7-answer" aria-live="polite"></p>
+      <figure><figcaption>Valid-price median sale price by city</figcaption><div id="q7-chart" class="chart-wrap"></div></figure>
+      <div class="table-wrap"><table><caption>All cities with matching sales</caption><thead><tr><th>City, state</th><th class="numeric">Sales</th><th class="numeric">Median sale price</th></tr></thead><tbody id="q7-table"></tbody></table></div>
+    </section>
+
+    <section class="question" id="q8" aria-labelledby="q8-title">
+      <p class="kicker">Question 8</p><h2 id="q8-title">Q8. Which city has the shortest median days on market within a price range?</h2>
+      <div class="controls">
+        <label for="q8-min-price">Minimum sale price (USD)<input id="q8-min-price" type="number" min="10000" max="5000000" step="any" value="10000"></label>
+        <label for="q8-max-price">Maximum sale price (USD)<input id="q8-max-price" type="number" min="10000" max="5000000" step="any" value="5000000"></label>
+      </div>
+      <p class="controls-note">Both limits are inclusive and clamped to $10,000-$5,000,000. Only sales with both listing and contract dates are used.</p>
+      <p class="answer" id="q8-answer" aria-live="polite"></p>
+      <figure><figcaption>Median days on market by city</figcaption><div id="q8-chart" class="chart-wrap"></div></figure>
+      <div class="table-wrap"><table><caption>All cities with qualifying sales and both dates</caption><thead><tr><th>City, state</th><th class="numeric">Sales used</th><th class="numeric">Median days on market</th></tr></thead><tbody id="q8-table"></tbody></table></div>
+    </section>
+
+    <section class="question" id="q9" aria-labelledby="q9-title">
+      <p class="kicker">Question 9</p><h2 id="q9-title">Q9. How many sales closed in each month?</h2>
+      <div class="controls">
+        <label for="q9-city">City, state<select id="q9-city"></select></label>
+        <label for="q9-year">Sale year<select id="q9-year"></select></label>
+      </div>
+      <p class="controls-note">Includes every row with a sale date; there is no sale-price filter.</p>
+      <p class="answer" id="q9-answer" aria-live="polite"></p>
+      <figure><figcaption>Sales by closing month</figcaption><div id="q9-chart" class="chart-wrap"></div></figure>
+    </section>
+
+    <section class="question" id="q10" aria-labelledby="q10-title">
+      <p class="kicker">Question 10</p><h2 id="q10-title">Q10. How far are homes from campus within a budget and bedroom minimum?</h2>
+      <div class="controls">
+        <label for="q10-campus">Campus area (university)<select id="q10-campus"></select></label>
+        <label for="q10-budget">Maximum sale price / budget (USD)<input id="q10-budget" type="number" min="10000" max="5000000" step="any" value="5000000"></label>
+        <label for="q10-beds">Minimum number of bedrooms<input id="q10-beds" type="number" min="0" step="1" value="2"></label>
+      </div>
+      <p class="controls-note">Budget is inclusive and clamped to $10,000-$5,000,000; the bedroom minimum is inclusive.</p>
+      <p class="answer" id="q10-answer" aria-live="polite"></p>
+      <figure><figcaption>Distance-to-campus distribution for matching sales</figcaption><div id="q10-chart" class="chart-wrap"></div></figure>
+    </section>
+
     <footer><p>Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026. Definitions and data limitations: <a href="docs/data_description_sheet.md">data description sheet</a>.</p></footer>
   </main>
   <script>
     const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    const preciseMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
     const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
     const oneDecimal = (value) => Number(value).toFixed(1);
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
@@ -125,7 +175,7 @@
         const color = value < 0 ? "#b44b35" : options.color;
         const label = options.label(row);
         const valueText = options.format(value);
-        const title = `${label}: ${valueText}`;
+        const title = options.tooltip ? options.tooltip(row) : `${label}: ${valueText}`;
         svg.push(`<g><title>${escapeHtml(title)}</title><text x="8" y="${y + 10}" dominant-baseline="middle" font-size="12" fill="#263746">${escapeHtml(label)}</text><rect x="${x}" y="${y + 3}" width="${barWidth}" height="15" rx="2" fill="${color}"/><text x="${value < 0 ? x - 7 : x + barWidth + 7}" y="${y + 10}" text-anchor="${value < 0 ? "end" : "start"}" dominant-baseline="middle" font-size="12" font-weight="650" fill="#17202a">${escapeHtml(valueText)}</text></g>`);
       });
       svg.push("</svg>");
@@ -155,6 +205,265 @@
       });
       svg.push("</svg>");
       document.querySelector(selector).innerHTML = svg.join("");
+    }
+
+    function median(values) {
+      if (!values.length) return null;
+      const sorted = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let quoted = false;
+      const source = text.replace(/^\uFEFF/, "");
+      for (let index = 0; index < source.length; index += 1) {
+        const character = source[index];
+        if (quoted) {
+          if (character === '"' && source[index + 1] === '"') {
+            field += '"';
+            index += 1;
+          } else if (character === '"') {
+            quoted = false;
+          } else {
+            field += character;
+          }
+        } else if (character === '"' && field === "") {
+          quoted = true;
+        } else if (character === ",") {
+          row.push(field);
+          field = "";
+        } else if (character === "\n" || character === "\r") {
+          if (character === "\r" && source[index + 1] === "\n") index += 1;
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = "";
+        } else {
+          field += character;
+        }
+      }
+      if (field !== "" || row.length) {
+        row.push(field);
+        rows.push(row);
+      }
+      const [headers, ...records] = rows;
+      const column = Object.fromEntries(headers.map((header, index) => [header, index]));
+      return records.filter((record) => record.length === headers.length).map((record) => ({
+        city: `${record[column.city]}, ${record[column.state]}`,
+        campus: record[column.university],
+        salePrice: Number(record[column.sale_price]),
+        beds: Number(record[column.beds]),
+        saleDate: record[column.sale_date],
+        listDate: record[column.list_date],
+        contractDate: record[column.contract_date],
+        milesToCampus: Number(record[column.miles_to_campus])
+      }));
+    }
+
+    function renderMonthlyLineChart(selector, rows) {
+      const width = 1100;
+      const height = 340;
+      const left = 70;
+      const right = 35;
+      const top = 25;
+      const bottom = 65;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const maximum = Math.max(1, ...rows.map((row) => row.count));
+      const x = (index) => left + (index / (rows.length - 1)) * plotWidth;
+      const y = (value) => top + plotHeight - (value / maximum) * plotHeight;
+      const points = rows.map((row, index) => `${x(index)},${y(row.count)}`).join(" ");
+      const svg = [`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Monthly sale counts with values labeled" xmlns="http://www.w3.org/2000/svg">`];
+      [0, 0.25, 0.5, 0.75, 1].forEach((fraction) => {
+        const value = Math.round(maximum * fraction);
+        const gridY = y(value);
+        svg.push(`<line x1="${left}" y1="${gridY}" x2="${width - right}" y2="${gridY}" stroke="#e1e6ea"/><text x="${left - 10}" y="${gridY}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="#53616d">${integer.format(value)}</text>`);
+      });
+      svg.push(`<polyline points="${points}" fill="none" stroke="#1769aa" stroke-width="3"/>`);
+      rows.forEach((row, index) => {
+        const pointX = x(index);
+        const pointY = y(row.count);
+        svg.push(`<g><title>${escapeHtml(`${row.month}: ${integer.format(row.count)} sales`)}</title><circle cx="${pointX}" cy="${pointY}" r="5" fill="#1769aa"/><text x="${pointX}" y="${pointY - 12}" text-anchor="middle" font-size="11" font-weight="650" fill="#17202a">${integer.format(row.count)}</text><text x="${pointX}" y="${height - 28}" text-anchor="middle" font-size="11" fill="#53616d">${row.month.slice(0, 3)}</text></g>`);
+      });
+      svg.push("</svg>");
+      document.querySelector(selector).innerHTML = svg.join("");
+    }
+
+    function renderDistanceHistogram(selector, sales, distanceMedian) {
+      const width = 1100;
+      const height = 340;
+      const left = 65;
+      const right = 30;
+      const top = 45;
+      const bottom = 55;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const maximumDistance = Math.max(1, ...sales.map((sale) => sale.milesToCampus));
+      const binCount = Math.ceil(maximumDistance);
+      const bins = Array.from({ length: binCount }, (_, index) => ({ start: index, end: index + 1, count: 0 }));
+      sales.forEach((sale) => {
+        const bin = bins[Math.min(bins.length - 1, Math.floor(sale.milesToCampus))];
+        bin.count += 1;
+      });
+      const maximumCount = Math.max(1, ...bins.map((bin) => bin.count));
+      const bandWidth = plotWidth / bins.length;
+      const x = (distance) => left + (distance / bins.length) * plotWidth;
+      const y = (count) => top + plotHeight - (count / maximumCount) * plotHeight;
+      const svg = [`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Histogram of miles to campus for qualifying sales, with bin counts and median labeled" xmlns="http://www.w3.org/2000/svg">`];
+      [0, 0.5, 1].forEach((fraction) => {
+        const value = Math.round(maximumCount * fraction);
+        const gridY = y(value);
+        svg.push(`<line x1="${left}" y1="${gridY}" x2="${width - right}" y2="${gridY}" stroke="#e1e6ea"/><text x="${left - 10}" y="${gridY}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="#53616d">${integer.format(value)}</text>`);
+      });
+      bins.forEach((bin, index) => {
+        const barHeight = (bin.count / maximumCount) * plotHeight;
+        const barX = left + index * bandWidth + 2;
+        svg.push(`<g><title>${escapeHtml(`${bin.start} to under ${bin.end} miles: ${integer.format(bin.count)} sales`)}</title><rect x="${barX}" y="${y(bin.count)}" width="${Math.max(1, bandWidth - 4)}" height="${barHeight}" fill="#7055a5"/><text x="${barX + (bandWidth - 4) / 2}" y="${y(bin.count) - 7}" text-anchor="middle" font-size="11" font-weight="650" fill="#17202a">${integer.format(bin.count)}</text></g>`);
+        if (bin.start % 2 === 0 || index === bins.length - 1) {
+          svg.push(`<text x="${left + (index + 0.5) * bandWidth}" y="${height - 22}" text-anchor="middle" font-size="11" fill="#53616d">${bin.start} mi</text>`);
+        }
+      });
+      const medianX = x(distanceMedian);
+      svg.push(`<line x1="${medianX}" y1="${top - 8}" x2="${medianX}" y2="${height - bottom}" stroke="#b44b35" stroke-width="2" stroke-dasharray="6 4"/><text x="${medianX}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#a32626">Median ${oneDecimal(distanceMedian)} mi</text>`);
+      svg.push("</svg>");
+      document.querySelector(selector).innerHTML = svg.join("");
+    }
+
+    function clampNumberInput(input, minimum, maximum, integerOnly = false) {
+      if (input.value.trim() === "") return null;
+      const numericValue = Number(input.value);
+      if (!Number.isFinite(numericValue)) return null;
+      const boundedValue = Math.min(maximum, Math.max(minimum, numericValue));
+      const result = integerOnly ? Math.ceil(boundedValue) : boundedValue;
+      if (result !== numericValue) input.value = String(result);
+      return result;
+    }
+
+    function initializeInteractiveQuestions(sales) {
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const validPrice = (sale) => sale.salePrice >= 10000 && sale.salePrice <= 5000000;
+      const q7Beds = document.querySelector("#q7-beds");
+      const q8Minimum = document.querySelector("#q8-min-price");
+      const q8Maximum = document.querySelector("#q8-max-price");
+      const q10Budget = document.querySelector("#q10-budget");
+      const q10Beds = document.querySelector("#q10-beds");
+
+      function updateQ7() {
+        const beds = clampNumberInput(q7Beds, 0, Number.MAX_SAFE_INTEGER, true);
+        if (beds === null) {
+          document.querySelector("#q7-answer").textContent = "Enter an exact, non-negative whole number of bedrooms.";
+          document.querySelector("#q7-chart").innerHTML = "";
+          tableRows("#q7-table", []);
+          return;
+        }
+        const groups = new Map();
+        sales.filter((sale) => sale.beds === beds && validPrice(sale)).forEach((sale) => {
+          if (!groups.has(sale.city)) groups.set(sale.city, []);
+          groups.get(sale.city).push(sale.salePrice);
+        });
+        const rows = [...groups].map(([city, prices]) => ({ city, count: prices.length, median: median(prices) })).sort((a, b) => a.median - b.median || a.city.localeCompare(b.city));
+        if (!rows.length) {
+          document.querySelector("#q7-answer").textContent = `No valid-price sales were found with exactly ${integer.format(beds)} bedrooms.`;
+          document.querySelector("#q7-chart").innerHTML = "";
+          tableRows("#q7-table", []);
+          return;
+        }
+        const lowest = rows[0].median;
+        const winners = rows.filter((row) => row.median === lowest);
+        document.querySelector("#q7-answer").textContent = `${winners.map((row) => row.city).join(", ")} ${winners.length === 1 ? "has" : "are tied for"} the lowest median sale price at ${money.format(lowest)} for ${integer.format(beds)}-bedroom sales (${winners.map((row) => `${integer.format(row.count)} sales in ${row.city}`).join("; ")}).`;
+        tableRows("#q7-table", rows.map((row) => `<tr><td>${escapeHtml(row.city)}</td><td class="numeric">${integer.format(row.count)}</td><td class="numeric">${money.format(row.median)}</td></tr>`));
+        renderBarChart("#q7-chart", rows, { label: (row) => row.city, value: (row) => row.median, format: money.format, labelWidth: 250, color: "#1769aa", ariaLabel: `Valid-price median sale prices for cities with exactly ${beds} bedrooms`, tooltip: (row) => `${row.city}: median ${money.format(row.median)} from ${integer.format(row.count)} sales` });
+      }
+
+      function updateQ8() {
+        const minimum = clampNumberInput(q8Minimum, 10000, 5000000);
+        const maximum = clampNumberInput(q8Maximum, 10000, 5000000);
+        if (minimum === null || maximum === null) {
+          document.querySelector("#q8-answer").textContent = "Enter both a minimum and maximum sale price.";
+          document.querySelector("#q8-chart").innerHTML = "";
+          tableRows("#q8-table", []);
+          return;
+        }
+        if (minimum > maximum) {
+          document.querySelector("#q8-answer").textContent = `The minimum price (${preciseMoney.format(minimum)}) must not exceed the maximum price (${preciseMoney.format(maximum)}).`;
+          document.querySelector("#q8-chart").innerHTML = "";
+          tableRows("#q8-table", []);
+          return;
+        }
+        const groups = new Map();
+        sales.filter((sale) => sale.salePrice >= minimum && sale.salePrice <= maximum && sale.listDate && sale.contractDate).forEach((sale) => {
+          const days = (Date.parse(`${sale.contractDate}T00:00:00Z`) - Date.parse(`${sale.listDate}T00:00:00Z`)) / 86400000;
+          if (!groups.has(sale.city)) groups.set(sale.city, []);
+          groups.get(sale.city).push(days);
+        });
+        const rows = [...groups].map(([city, days]) => ({ city, count: days.length, medianDays: median(days) })).sort((a, b) => a.medianDays - b.medianDays || a.city.localeCompare(b.city));
+        if (!rows.length) {
+          document.querySelector("#q8-answer").textContent = `No sales with both listing and contract dates fell within ${preciseMoney.format(minimum)}-${preciseMoney.format(maximum)}.`;
+          document.querySelector("#q8-chart").innerHTML = "";
+          tableRows("#q8-table", []);
+          return;
+        }
+        const shortest = rows[0].medianDays;
+        const winners = rows.filter((row) => row.medianDays === shortest);
+        document.querySelector("#q8-answer").textContent = `For prices from ${preciseMoney.format(minimum)} to ${preciseMoney.format(maximum)} inclusive, the shortest median days on market is ${oneDecimal(shortest)} days: ${winners.map((row) => `${row.city} (${integer.format(row.count)} sales)`).join(", ")}.`;
+        tableRows("#q8-table", rows.map((row) => `<tr><td>${escapeHtml(row.city)}</td><td class="numeric">${integer.format(row.count)}</td><td class="numeric">${oneDecimal(row.medianDays)}</td></tr>`));
+        renderBarChart("#q8-chart", rows, { label: (row) => row.city, value: (row) => row.medianDays, format: (value) => `${oneDecimal(value)} days`, labelWidth: 250, color: "#7055a5", ariaLabel: `Median days on market by city for sales priced from ${preciseMoney.format(minimum)} to ${preciseMoney.format(maximum)}`, tooltip: (row) => `${row.city}: median ${oneDecimal(row.medianDays)} days from ${integer.format(row.count)} sales` });
+      }
+
+      function updateQ9() {
+        const city = document.querySelector("#q9-city").value;
+        const year = document.querySelector("#q9-year").value;
+        const datedSales = sales.filter((sale) => /^\d{4}-\d{2}-\d{2}$/.test(sale.saleDate) && (city === "*" || sale.city === city) && (year === "*" || sale.saleDate.slice(0, 4) === year));
+        const counts = months.map((month, index) => ({
+          month,
+          count: datedSales.filter((sale) => Number(sale.saleDate.slice(5, 7)) === index + 1).length
+        }));
+        const highest = Math.max(...counts.map((row) => row.count));
+        const winners = counts.filter((row) => row.count === highest);
+        const filters = `${city === "*" ? "all cities" : city}, ${year === "*" ? "all years" : year}`;
+        document.querySelector("#q9-answer").textContent = `${integer.format(datedSales.length)} dated sales for ${filters}. ${highest ? `${winners.map((row) => row.month).join(", ")} ${winners.length === 1 ? "has" : "have"} the most sales (${integer.format(highest)}).` : "No sales matched the selection."}`;
+        renderMonthlyLineChart("#q9-chart", counts);
+      }
+
+      function updateQ10() {
+        const budget = clampNumberInput(q10Budget, 10000, 5000000);
+        const minimumBeds = clampNumberInput(q10Beds, 0, Number.MAX_SAFE_INTEGER, true);
+        if (budget === null || minimumBeds === null) {
+          document.querySelector("#q10-answer").textContent = "Enter a budget and a non-negative whole-number bedroom minimum.";
+          document.querySelector("#q10-chart").innerHTML = "";
+          return;
+        }
+        const campus = document.querySelector("#q10-campus").value;
+        const matches = sales.filter((sale) => sale.campus === campus && sale.salePrice >= 10000 && sale.salePrice <= budget && sale.beds >= minimumBeds);
+        if (!matches.length) {
+          document.querySelector("#q10-answer").textContent = `No sales at ${campus} matched a budget up to ${preciseMoney.format(budget)} and at least ${integer.format(minimumBeds)} bedrooms.`;
+          document.querySelector("#q10-chart").innerHTML = "";
+          return;
+        }
+        const distanceMedian = median(matches.map((sale) => sale.milesToCampus));
+        document.querySelector("#q10-answer").textContent = `The median straight-line distance is ${oneDecimal(distanceMedian)} miles for ${integer.format(matches.length)} sales at ${campus}, priced from $10,000 through ${preciseMoney.format(budget)} inclusive, with at least ${integer.format(minimumBeds)} bedrooms.`;
+        renderDistanceHistogram("#q10-chart", matches, distanceMedian);
+      }
+
+      const cities = [...new Set(sales.map((sale) => sale.city))].sort((a, b) => a.localeCompare(b));
+      const years = [...new Set(sales.filter((sale) => /^\d{4}-\d{2}-\d{2}$/.test(sale.saleDate)).map((sale) => sale.saleDate.slice(0, 4)))].sort();
+      const campuses = [...new Set(sales.map((sale) => sale.campus))].sort((a, b) => a.localeCompare(b));
+      document.querySelector("#q9-city").innerHTML = `<option value="*">All cities</option>${cities.map((city) => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join("")}`;
+      document.querySelector("#q9-year").innerHTML = `<option value="*">All years</option>${years.map((year) => `<option value="${year}">${year}</option>`).join("")}`;
+      document.querySelector("#q10-campus").innerHTML = campuses.map((campus) => `<option value="${escapeHtml(campus)}">${escapeHtml(campus)}</option>`).join("");
+      [q7Beds].forEach((input) => input.addEventListener("input", updateQ7));
+      [q8Minimum, q8Maximum].forEach((input) => input.addEventListener("input", updateQ8));
+      ["#q9-city", "#q9-year"].forEach((selector) => document.querySelector(selector).addEventListener("change", updateQ9));
+      [q10Budget, q10Beds].forEach((input) => input.addEventListener("input", updateQ10));
+      document.querySelector("#q10-campus").addEventListener("change", updateQ10);
+      updateQ7();
+      updateQ8();
+      updateQ9();
+      updateQ10();
     }
 
     function render(summary) {
@@ -197,7 +506,7 @@
       document.querySelector("#q6-answer").textContent = `Highest tax burden: ${highestBurden.campus} at ${oneDecimal(highestBurden.burdenPct)}%. Lowest: ${lowestBurden.campus} at ${oneDecimal(lowestBurden.burdenPct)}%.`;
       tableRows("#q6-table", q6.map((row) => `<tr><td>${escapeHtml(row.campus)}</td><td class="numeric">${integer.format(row.count)}</td><td class="numeric">${money.format(row.taxSum)}</td><td class="numeric">${money.format(row.priceSum)}</td><td class="numeric">${oneDecimal(row.burdenPct)}%</td></tr>`));
       renderBarChart("#q6-chart", q6, { label: (row) => row.campus, value: (row) => row.burdenPct, format: (value) => `${oneDecimal(value)}%`, labelWidth: 410, color: "#147a6c", ariaLabel: "Annual tax sum divided by sale-price sum for each campus area" });
-      document.querySelector("#load-status").textContent = `Calculated from ${integer.format(summary.datasetRows)} source rows and ${integer.format(q4.length)} campus areas. All question summaries are independent of site filters.`;
+      document.querySelector("#load-status").textContent = `Q1-Q6 calculated from ${integer.format(summary.datasetRows)} source rows. Q1-Q6 remain independent of the interactive controls below.`;
     }
 
     fetch("data/analysis_summary.json")
@@ -210,6 +519,23 @@
         const status = document.querySelector("#load-status");
         status.classList.add("error");
         status.textContent = `Analysis could not be displayed: ${error.message}`;
+      });
+
+    fetch("data/college_town_home_sales.csv")
+      .then((response) => {
+        if (!response.ok) throw new Error(`Could not load the source dataset (${response.status}).`);
+        return response.text();
+      })
+      .then((text) => {
+        const sales = parseCsv(text);
+        if (!sales.length) throw new Error("The source dataset contains no readable rows.");
+        initializeInteractiveQuestions(sales);
+        document.querySelector("#interactive-status").textContent = `Q7-Q10 are calculated from ${integer.format(sales.length)} source rows and update when their controls change.`;
+      })
+      .catch((error) => {
+        const status = document.querySelector("#interactive-status");
+        status.classList.add("error");
+        status.textContent = `Q7-Q10 could not be calculated: ${error.message}`;
       });
   </script>
 </body>

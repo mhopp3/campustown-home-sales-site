@@ -33,3 +33,22 @@ Q6: Using rows with a valid price AND tax_annual_amount > 0 AND tax_annual_amoun
 Requirements for every section (Q1–Q6): Each section must be clearly labeled Q1–Q6, include a written answer stating exact numbers, and include a chart showing the answer with key values labeled on the chart or in tooltips and written text. Log progress in AGENT_LOG.md."
 - **Agent produced:** Replaced the single-city-median page with six full-dataset answer sections, labeled SVG charts and complete city/campus tables. Added a standard-library summary builder and its generated JSON; updated the README with rebuild instructions and analysis definitions.
 - **Checked or changed:** Confirmed the source has 35,442 rows and unique listing IDs, regenerated and parsed the summary, and asserted all displayed leaders, rank changes, ties, 18 city rows, 11 campus rows and six charts. The first Q3 rendering said "fell 2 2 places"; an output assertion caught the duplicated rank-movement number and it was corrected to "fell 2 places" before the final test.
+
+## 2026-12-15: Adding interactive Q7-Q10 analyses
+
+- **Asked:**
+  ```text
+  Read AGENTS.md, index.html, and the dataset in data/. Build sections Q7 through Q10 on index.html so that each section dynamically computes its written answer AND chart directly from the dataset in JavaScript whenever a visitor changes the controls (never hardcode answers):
+  Rules:
+  Keep the $10,000 to $5,000,000 inclusive price scope active in Q7, Q8, and Q10 (a sale above $5,000,000 must never be counted even if a visitor enters a higher budget). Q9 uses all rows with a sale_date.
+  All range limits are inclusive (e.g., max budget $400,000 includes $400,000).
+  Each section can have its own clearly labeled controls (or reuse site filters as long as each input named in the question is clearly labeled and settable).
+  Questions:
+  Q7: Control for exact number of bedrooms. Show every city's median sale price and number of sales for that exact bedroom count, and state which city has the lowest median sale price (reporting all ties).
+  Q8: Controls for minimum price and maximum price using <input type="number"> so visitors can enter any dollar amount (clamped to valid $10,000–$5,000,000 scope). Show every city's median days on market and number of sales used, and state which city has the shortest median days on market.
+  Q9: Controls for city and year. Show how many sales were recorded in each month (January to December) using all rows with a sale_date, and identify the month with the most sales.
+  Q10: Controls for campus area (university), maximum budget (<input type="number">, inclusive, still capped at $5,000,000), and minimum number of bedrooms (inclusive). Show the median distance to campus (miles_to_campus) and how many sales meet the conditions.
+  Chart Diversity Check: Across all ten sections (Q1–Q10), ensure at least three different chart types are used (e.g., bar charts, line charts, slope charts, scatter plots, histograms, or box plots), and every chart shows key values via labels/tooltips and the written answer. Update AGENT_LOG.md.
+  ```
+- **Agent produced:** Added labeled interactive controls, live CSV-backed calculations and answer charts for Q7–Q10. Q7, Q8 and Q10 enforce inclusive valid-price bounds; Q9 counts every row with a sale date. The new charts add a monthly line chart and campus-distance histogram alongside the page's bar and rank-comparison charts.
+- **Checked or changed:** During requirement review, caught that the existing bar-chart tooltip only described its displayed median, not the required sales count; added per-row tooltip content so Q7/Q8 charts expose both values. Loaded the page in a browser with all 35,442 source rows; verified all Q7-Q10 charts and tables render, Q9 returns the April/June tie for Davis in 2025, and Q8's exact-$400,000 filter includes 253 sales across 16 cities. Verified the Q8 and Q10 budgets clamp above $5,000,000, and Q10 at a $400,000 budget matches an independent CSV calculation (3,169 Purdue sales, 3.8-mile median). The browser reported no console errors; JavaScript syntax and `git diff --check` passed.
