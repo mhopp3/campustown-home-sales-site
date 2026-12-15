@@ -52,3 +52,15 @@ Requirements for every section (Q1–Q6): Each section must be clearly labeled Q
   ```
 - **Agent produced:** Added labeled interactive controls, live CSV-backed calculations and answer charts for Q7–Q10. Q7, Q8 and Q10 enforce inclusive valid-price bounds; Q9 counts every row with a sale date. The new charts add a monthly line chart and campus-distance histogram alongside the page's bar and rank-comparison charts.
 - **Checked or changed:** During requirement review, caught that the existing bar-chart tooltip only described its displayed median, not the required sales count; added per-row tooltip content so Q7/Q8 charts expose both values. Loaded the page in a browser with all 35,442 source rows; verified all Q7-Q10 charts and tables render, Q9 returns the April/June tie for Davis in 2025, and Q8's exact-$400,000 filter includes 253 sales across 16 cities. Verified the Q8 and Q10 budgets clamp above $5,000,000, and Q10 at a $400,000 budget matches an independent CSV calculation (3,169 Purdue sales, 3.8-mile median). The browser reported no console errors; JavaScript syntax and `git diff --check` passed.
+
+## 2026-12-15: Adding P2 coding-agent reflection
+
+- **Asked:**
+  ```text
+  Read index.html, AGENT_LOG.md, and the current Insights section in index.html. Add P2. Working with a coding agent inside the Insights section on index.html without altering P1. Data quality or Q1–Q10. Write 150-300 words for P2. Working with a coding agent that reflects these points:
+  Overall, using Copilot felt faster than writing out the analysis manually in pandas or SQL in a Jupyter notebook, and I prefer working with Copilot because I can focus on telling it what to do and then reviewing and checking its work.
+  A key difference from pandas or SQL in a notebook is permission/access friction: when I don't explicitly direct Copilot to specific files or information upfront, it has to request access or approval before running commands or using those resources, which is less seamless than working directly in a notebook.
+  On the other hand, a major advantage of Copilot is generating graphs and formatted tables, which can be more tedious or tricky to build in Jupyter Notebook, making Copilot especially helpful for the visual and tabular parts of the site.
+  ```
+- **Agent produced:** Added a P2 article to the Insights section describing the faster review-focused workflow, access friction, and visual/table-generation benefits.
+- **Checked or changed:** Confirmed the P2 body is within the requested 150–300 words and that P1 and Q1–Q10 were left unchanged.
