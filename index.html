@@ -140,6 +140,27 @@
       <figure><figcaption>Distance-to-campus distribution for matching sales</figcaption><div id="q10-chart" class="chart-wrap"></div></figure>
     </section>
 
+    <section class="question" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <article aria-labelledby="insights-p1-title">
+        <p class="kicker">P1</p><h3 id="insights-p1-title">P1. Data quality</h3>
+        <p class="answer">The source contains 35,442 completed sales, but its <code>home_type</code> field is not a dependable property classification: 35,263 rows are marked <code>SINGLE_FAMILY</code>, 177 <code>HOME_TYPE_UNKNOWN</code>, and just 2 <code>CONDO</code>. The first label even includes State College condo units that are plainly apartments, so its apparent precision is misleading. Filtering for <code>SINGLE_FAMILY</code> would keep those misclassified units while removing every row marked unknown or condo; it would not produce a clean single-family sample.</p>
+        <p class="answer">We therefore did not filter by or group on <code>home_type</code> in Q1–Q10. This keeps the questions based on the full sales population instead of silently excluding rows with an unknown label or treating the faulty label as ground truth. For a like-for-like comparison, the table applies the site's valid sale-price rule ($10,000–$5,000,000 inclusive) before comparing all valid sales with each exact-label filter. Of the 35,442 source rows, 71 fall outside that price range: 70 labeled <code>SINGLE_FAMILY</code> and 1 labeled <code>HOME_TYPE_UNKNOWN</code>. Restricting to <code>SINGLE_FAMILY</code> removes 178 valid rows; the median remains $410,000, while the mean falls from $500,972.19 to $500,846.05. State College's condo units remain inside that filtered group, still mislabeled. The <code>CONDO</code> and unknown rows are not reliable samples of those actual property types.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Overall valid-price sales by home_type filter (USD; mean rounded to cents)</caption>
+            <thead><tr><th scope="col">Selection</th><th class="numeric" scope="col">Sales</th><th class="numeric" scope="col">Median sale price</th><th class="numeric" scope="col">Mean sale price</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">All valid sales</th><td class="numeric">35,371</td><td class="numeric">$410,000</td><td class="numeric">$500,972.19</td></tr>
+              <tr><th scope="row"><code>home_type == 'SINGLE_FAMILY'</code></th><td class="numeric">35,193</td><td class="numeric">$410,000</td><td class="numeric">$500,846.05</td></tr>
+              <tr><th scope="row"><code>home_type == 'CONDO'</code></th><td class="numeric">2</td><td class="numeric">$410,950</td><td class="numeric">$410,950.00</td></tr>
+              <tr><th scope="row"><code>home_type == 'HOME_TYPE_UNKNOWN'</code></th><td class="numeric">176</td><td class="numeric">$461,667.50</td><td class="numeric">$527,218.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
     <footer><p>Source: College-town home sales dataset, version 1.0 (2026). Data collected March 2026. Definitions and data limitations: <a href="docs/data_description_sheet.md">data description sheet</a>.</p></footer>
   </main>
   <script>
