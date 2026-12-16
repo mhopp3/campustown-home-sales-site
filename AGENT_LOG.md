@@ -64,3 +64,15 @@ Requirements for every section (Q1–Q6): Each section must be clearly labeled Q
   ```
 - **Agent produced:** Added a P2 article to the Insights section describing the faster review-focused workflow, access friction, and visual/table-generation benefits.
 - **Checked or changed:** Confirmed the P2 body is within the requested 150–300 words and that P1 and Q1–Q10 were left unchanged.
+
+## 2026-12-16: Adding comparison, responsive display, theme, and methods
+
+- **Asked:** "Read AGENTS.md, docs/data_description_sheet.md, index.html, and the dataset in data/. Build or verify Features 6 through 10 on index.html while preserving Q1–Q10, Insights, and Features 1–5:
+Side-by-side comparison: Let a user pick two campus areas or two cities and view a side-by-side comparison including at least median sale price and number of sales for each.
+Sortable table: Add a results table where clicking any column header sorts the rows (ascending/descending) cleanly.
+Responsive layout: Ensure layout, controls, tables, and charts adapt cleanly to desktop, tablet, and narrow mobile widths with no horizontal/sideways scrolling needed on phone screens.
+Light and dark modes: Add a clear light/dark mode toggle that switches the theme and keeps text, controls, charts, and the map readable in both modes.
+Data and methods section: Add a Data and Methods section documenting the rules used (the $10,000–$5,000,000 inclusive price scope, how days on market is computed from contract_date - list_date using rows with both dates, how missing/blank values are handled, and listing_id / ties / Q6 tax rules), citing the dataset, and explicitly listing the chart types used across Q1–Q10 to confirm at least three distinct chart types are present.
+Commit to a new branch, push, and open a pull request into main."
+- **Agent produced:** Added two-location campus/city comparisons, a sortable valid-price results table, responsive table and chart containers, a persisted light/dark toggle, and a Data and Methods section with dataset citation and chart-type inventory.
+- **Checked or changed:** Verified side-by-side medians/counts against independent CSV calculations (Purdue: $299,900 / 4,612; Davis: $889,000 / 941; Champaign: $240,000 / 2,285), ascending/descending sorts on all three columns, distinct selections, theme colors including map labels, and that explorer changes leave Q1 fixed. At 320, 768, and 1,440 px, the document and chart/table elements had no horizontal overflow; charts re-render at the new viewport width. The browser reported no console errors. My first independent CSV check incorrectly looked for the combined city/state value in the `city` column and failed; I corrected the check to compose `city` and `state`, after which the counts and medians matched the page.
